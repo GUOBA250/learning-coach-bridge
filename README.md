@@ -1,48 +1,88 @@
-# Learning Coach Bridge
+<div align="center">
+  <h1>Learning Coach Bridge</h1>
+  <p><a href="README_EN.md">English</a></p>
+  <p><em>在 ChatGPT 直接学习，回到 Codex 继续原来的学习任务。</em></p>
+  <p>
+    <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB">
+    <img alt="Codex Desktop" src="https://img.shields.io/badge/Codex-Desktop-0A66C2">
+  </p>
+</div>
 
-中文 · [English](README_EN.md)
+Learning Coach Bridge 把 Codex 里选好的学习任务交给原生 ChatGPT。你可以在那里看图、追问和做练习。回到 Codex 后，它读回教学成果，更新原来的学习台账，并安排独立复测。中途想停，也可以把断点带到另一个 ChatGPT 会话。
 
-在 Codex 的学习任务与一个已建的原生 ChatGPT 教学会话之间传递任务和成果。Codex 负责排课、台账和独立验收。你在 ChatGPT 直接听课、看图和追问。
+## 可以怎么用
 
-## 两个仓库怎么配合
-
-- **Learning Coach Skill** 在 Codex 里负责学习计划、题目选择、源码分析、独立验收、错题复测和三线台账。可以单独使用。 [学习教练仓库](https://github.com/GUOBA250/learning-coach-skill)
-- **Learning Coach Bridge** 在需要深讲时把当前学习任务交给原生 ChatGPT，会话中断时保存断点，完成后把教学成果交还给 Codex。Bridge 复用 Skill 的台账格式和只读检查器，Codex 继续负责写账与评分。
+| 你想做什么 | 这样说 | 它做什么 |
+| --- | --- | --- |
+| 深讲一个卡点 | 在 Codex 说「让 ChatGPT 用图讲讲微任务什么时候执行」 | 用当前台账题目和卡点建立教学任务 |
+| 暂停教学 | 在 ChatGPT 说「保存断点」，回 Codex 说「保存教学断点」 | 保存已讲内容、理解障碍、最近一题及原答、剩余练习和下一步 |
+| 换会话续讲 | 新建一个 ChatGPT 会话，发送唯一识别消息，再在 Codex 说「换到这个会话继续」 | 把原任务和最新断点发到新会话，从下一步开始 |
+| 完成教学 | 在 ChatGPT 说「教学结束」，回 Codex 说「继续学习」 | 校验成果，更新原台账行并安排独立复测 |
 
 ## 安装与绑定
 
-需要 Python 3、已安装 Learning Coach Skill 的 Codex 桌面客户端，以及可发送和回读原生 ChatGPT 消息的桌面工具。已有学习工作区可沿用原来的三份台账。新工作区先按 Skill 的[本地台账设置](https://github.com/GUOBA250/learning-coach-skill#本地台账与个性化)初始化，并为要学习的题目保留稳定 ID。
+需要 Python 3.10+、[Learning Coach Skill](https://github.com/GUOBA250/learning-coach-skill) 和支持原生 ChatGPT 消息发送与回读的 Codex 桌面端。CLI 使用 Unix 文件锁，已在 macOS 验证。已有工作区可以沿用三份台账。新工作区先准备八股、算法和项目台账，并给题目分配稳定 ID。 [台账设置](https://github.com/GUOBA250/learning-coach-skill#本地台账与个性化)
 
-在学习工作区根目录运行以下命令。
+从学习工作区根目录安装 Skill 并克隆 Bridge。
 
-```sh
+```bash
 npx learning-coach-skill install --codex
 git clone https://github.com/GUOBA250/learning-coach-bridge.git Learning-Coach-Bridge
 ```
 
-在桌面 Chat 手动新建一个教学会话，发送一条唯一识别消息。回到同一个 Codex 工作区，把识别消息告诉 Codex，让它通过原生工具定位、核对并绑定会话。也可以把下面的示例值替换为已核实的会话 ID，再从工作区根目录运行。
+1. 在桌面 Chat 手动新建教学会话，发送一条唯一识别消息。
+2. 回到同一个 Codex 工作区，把识别消息告诉 Codex，让它定位并核对会话。已经知道会话 ID 时，可以替换示例值并运行下方绑定命令。
+3. 在工作区 `AGENTS.md` 中加入「深度教学交接、保存教学断点、换会话和继续学习按 `Learning-Coach-Bridge/handoff.md` 执行」。 [Codex 交接入口](handoff.md)
 
-```sh
+```bash
 python3 Learning-Coach-Bridge/bridge.py --workspace . bind "YOUR_VERIFIED_CONVERSATION_ID"
 ```
 
-在工作区 `AGENTS.md` 写明「深度教学交接、保存教学断点、换会话和继续学习按 `Learning-Coach-Bridge/handoff.md` 执行」，让后续 Codex 聊天能找到入口。 [完整交接流程](handoff.md)
+## 两个仓库怎么配合
 
-## 使用流程
+| 仓库 | 职责 |
+| --- | --- |
+| [Learning Coach Skill](https://github.com/GUOBA250/learning-coach-skill) | 选题、排课、学习记录、闭卷验收和错题复测，可以独立使用 |
+| [Learning Coach Bridge](https://github.com/GUOBA250/learning-coach-bridge) | 把深度教学交给原生 ChatGPT，保存断点，回收成果，再交回 Codex 验收 |
 
-1. 当你需要深讲、图解或重教时，学习教练用当前台账 ID 创建交接并发送教学上下文，暂停这项任务。
-2. 在 ChatGPT 输入「保存断点」可暂停教学。回到 Codex 说「保存教学断点」，Codex 保存当前知识点、已讲内容、理解障碍、最近题目和原答、剩余练习、下一步、学生状态与教学偏好。
-3. 回到 Codex 说「继续学习」可在原会话续讲。要换会话时，先在桌面 Chat 创建并发送一条简短的识别消息，再告诉 Codex 要换到那条会话。Codex 自动送入断点与必要的台账考点，不需要复制之前的课堂记录。
-4. 已完成教学时在 ChatGPT 输入「教学结束」，回到 Codex 说「继续学习」。Codex 验证成果后更新当前台账行并安排独立复测。回读尚未同步时，可稍后重试。
+## 一次完整学习
 
-一次只进行一项教学。需要换主题时可以先暂存已保存的任务，以后按任务 ID 续接。切换会话会更换教学分段 ID，保留学习任务 ID。教学成果按辅导证据处理，独立成绩由 Codex 根据闭卷实答单独记录。当前版本由你手动创建原生会话及回 Codex 触发回读。原生通道不可用时，可以按交接流程降级。
+1. **在 Codex 选题。** 比如复习事件循环时已经能答出 `A → C → B`，但讲不清 `B` 为什么要等。Codex 把这个卡点发给 ChatGPT。
+2. **在 ChatGPT 追问。** 沿用 A/B/C 示例来说明调用栈和微任务队列。需要休息时，保存当前讲到哪一步。
+3. **回 Codex 续接。** 未讲完就从断点继续，讲完就将教学成果写入原台账。正式掌握程度由下一次独立作答判断。
 
-[Codex 交接入口](handoff.md) · [本地命令](bridge.py)
+## 设计原则
+
+- **教学与验收各自记录。** 结构化成果说明讲过什么和还需要练什么，独立成绩由 Codex 根据闭卷实答记录。
+- **从最新断点继续。** 换会话保留任务 ID，更换教学分段。旧分段的回复不会覆盖新断点。
+- **同步到了再写账。** 回复还没同步、结果不完整或任务 ID 不匹配时，保留当前状态。同一份成果只导入一次。
+- **复用现有台账。** Bridge 的本地状态负责交接与恢复，三份台账继续记录学习进度。
+
+## 本地状态与目录
+
+会话绑定、教学断点和成果保存在学习工作区的 `.learning-coach-bridge/`。私人画像、真实台账和运行状态留在本地。若启用备用连接器，可将 `/.learning-coach-bridge/` 加入工作区的 `.c2cignore`。
+
+```text
+Learning-Coach-Bridge/
+├── bridge.py        # 本地交接、断点恢复和成果导入
+├── handoff.md       # Codex 执行步骤与降级流程
+├── test_bridge.py   # 隔离台账与断点回归测试
+├── README.md
+└── README_EN.md
+```
+
+## 常见问题
+
+**需要长期用同一个 ChatGPT 会话吗？** 可以重用，也可以随时保存断点后换会话。当前版本由你手动新建会话。
+
+**在 ChatGPT 说完「教学结束」后，为什么还要回 Codex？** 回到 Codex 输入「继续学习」会触发成果回读和复测安排。如果消息仍在同步，稍后重试即可。
+
+**原生通道不可用时怎么继续？** Codex 可以保留断点并进行本地辅导。已有授权且连接正常时，也可以用 `codex-with-chatgpt` 辅助。 [降级流程](handoff.md#中断与降级)
 
 ## 本地验证
 
-```sh
+在 Bridge 仓库根目录运行以下命令。测试使用临时台账。
+
+```bash
 python3 -m unittest discover -s . -p 'test_*.py'
 ```
-
-运行状态保存在学习工作区的 `.learning-coach-bridge/`。`config.json` 保存默认会话，`state.json` 保存当前任务、最新断点、会话绑定和暂存任务，`result-<任务ID>.json` 保存经校验的最终教学结果。把 `/.learning-coach-bridge/` 加到工作区的 `.c2cignore` 可将运行目录排除在备用连接器的读取范围外。私人画像、真实台账和运行状态应留在本地。
