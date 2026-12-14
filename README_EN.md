@@ -10,6 +10,8 @@
 
 Learning Coach Bridge hands a study task from Codex to native ChatGPT. Use ChatGPT for diagrams, follow-up questions, and practice. Back in Codex, the coach reads the lesson outcome, updates the existing ledger, and schedules an independent retest. You can save a checkpoint and bring it to a new ChatGPT conversation.
 
+For several items in one ledger, use [prepare-batch](handoff.md#集中补讲). End the batch once, even when stopping early. Pending items survive lesson and account changes in the same local workspace.
+
 ## What you can do
 
 | Goal | What to say | What happens |
@@ -17,6 +19,7 @@ Learning Coach Bridge hands a study task from Codex to native ChatGPT. Use ChatG
 | Work through a difficult topic | Ask Codex to have ChatGPT diagram when microtasks run | Codex sends the current ledger item and the specific question you are stuck on |
 | Pause a lesson | Send **保存断点** (“Save checkpoint”) in ChatGPT, then **保存教学断点** in Codex | Bridge saves the material covered, remaining gaps, your latest answer, and the next step |
 | Continue in a new ChatGPT conversation | Create a new Chat, send a unique identifying message, and ask Codex to switch to it | The same task resumes from the saved checkpoint |
+| Continue after changing accounts | Tell Codex **我换 ChatGPT 账号了** (“I switched ChatGPT accounts”) and bind a chat in the new account | Codex detaches the old chat and restores the lesson from local records |
 | Complete the lesson | Send **教学结束** (“End the lesson”) in ChatGPT, then **继续学习** (“Continue studying”) in Codex | Codex validates the outcome, updates the existing ledger entry, and schedules an independent retest |
 
 ## Setup
@@ -58,6 +61,14 @@ python3 Learning-Coach-Bridge/bridge.py --workspace . bind "YOUR_VERIFIED_CONVER
 - **Wait for a valid outcome before writing.** Pending, incomplete, or mismatched replies leave the task paused. A result is imported once.
 - **Use the existing ledgers.** Bridge stores handoff state. The three study ledgers remain the source of progress.
 
+## Switching ChatGPT accounts
+
+Tell Codex that you switched accounts. Sign in to the new account yourself and create a native Chat. Once Codex verifies that chat, it builds a compact recovery package from your local profile, teaching preferences, current task, and saved checkpoint. The existing plan and ledgers continue to govern your study. Progress that was never saved locally remains unknown.
+
+If native messaging is unavailable, Codex can export `.learning-coach-bridge/recovery.json` for manual recovery. The package needs no credentials or conversation history from your old account. [Account-switch and export workflow in Chinese](handoff.md#更换-chatgpt-账号) · [Portable teaching instructions](teaching-instructions.md)
+
+The account-switch workflow has been tested using isolated account and conversation identifiers. Sign-in, conversation discovery, and message delivery across two real accounts have yet to be verified.
+
 ## Local state and repository layout
 
 Conversation bindings, checkpoints, and validated outcomes live in `.learning-coach-bridge/` at the study workspace root. Keep private profiles, real ledgers, and runtime files local. If you use the fallback connector, add `/.learning-coach-bridge/` to the workspace's `.c2cignore`.
@@ -66,6 +77,7 @@ Conversation bindings, checkpoints, and validated outcomes live in `.learning-co
 Learning-Coach-Bridge/
 ├── bridge.py        # Local handoff, recovery, and outcome import
 ├── handoff.md       # Codex workflow and fallback
+├── teaching-instructions.md # Portable ChatGPT teaching instructions
 ├── test_bridge.py   # Isolated ledger and checkpoint tests
 ├── README.md
 └── README_EN.md
